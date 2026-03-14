@@ -1,0 +1,528 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Fusion Fit — Yash's Muscle Map</title>
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+  <style>
+    :root {
+      --bg: #0d0d0d;
+      --surface: #161616;
+      --surface2: #1e1e1e;
+      --border: rgba(255,255,255,0.08);
+      --accent: #e84c1e;
+      --accent2: #f5a623;
+      --text: #f0ede8;
+      --muted: #888;
+      --primary-badge: rgba(232,76,30,0.18);
+      --primary-badge-text: #f07050;
+      --secondary-badge: rgba(255,255,255,0.07);
+    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* HEADER */
+    header {
+      position: relative;
+      padding: 3.5rem 2rem 2.5rem;
+      border-bottom: 1px solid var(--border);
+      overflow: hidden;
+    }
+    header::before {
+      content: '';
+      position: absolute;
+      top: -60px; left: -60px;
+      width: 400px; height: 400px;
+      background: radial-gradient(circle, rgba(232,76,30,0.18) 0%, transparent 70%);
+      pointer-events: none;
+    }
+    .header-inner {
+      max-width: 1100px;
+      margin: 0 auto;
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+    .logo-group { display: flex; align-items: center; gap: 14px; }
+    .logo-icon {
+      width: 44px; height: 44px;
+      background: var(--accent);
+      border-radius: 10px;
+      display: flex; align-items: center; justify-content: center;
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 22px; color: #fff;
+      flex-shrink: 0;
+    }
+    .logo-text { font-family: 'Bebas Neue', sans-serif; font-size: 2.4rem; letter-spacing: 2px; line-height: 1; }
+    .logo-sub { font-size: 12px; color: var(--muted); letter-spacing: 0.1em; margin-top: 2px; }
+    .member-pill {
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 30px;
+      padding: 8px 18px;
+      font-size: 13px;
+      color: var(--muted);
+    }
+    .member-pill strong { color: var(--text); font-weight: 500; }
+
+    /* STATS BAR */
+    .stats-bar {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 1.5rem 2rem;
+      display: flex;
+      gap: 2.5rem;
+      flex-wrap: wrap;
+      border-bottom: 1px solid var(--border);
+    }
+    .stat { display: flex; flex-direction: column; gap: 2px; }
+    .stat-val { font-family: 'Bebas Neue', sans-serif; font-size: 1.6rem; color: var(--accent); letter-spacing: 1px; }
+    .stat-label { font-size: 11px; color: var(--muted); letter-spacing: 0.08em; text-transform: uppercase; }
+
+    /* MAIN LAYOUT */
+    main {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 2rem;
+    }
+
+    /* DAY TABS */
+    .day-tabs {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 2rem;
+      flex-wrap: wrap;
+    }
+    .tab {
+      padding: 8px 20px;
+      border-radius: 30px;
+      border: 1px solid var(--border);
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      background: transparent;
+      color: var(--muted);
+      transition: all .2s;
+      font-family: 'DM Sans', sans-serif;
+    }
+    .tab:hover { color: var(--text); border-color: rgba(255,255,255,0.2); }
+    .tab.active {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+    }
+
+    /* DAY HEADER */
+    .day-header {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 1.5rem;
+    }
+    .day-badge {
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 4px 12px;
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 1rem;
+      letter-spacing: 1px;
+      color: var(--accent);
+    }
+    .day-focus {
+      font-size: 22px;
+      font-family: 'Bebas Neue', sans-serif;
+      letter-spacing: 1.5px;
+      color: var(--text);
+    }
+    .day-count { margin-left: auto; font-size: 12px; color: var(--muted); }
+
+    /* EXERCISE GRID */
+    .exercise-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+      gap: 10px;
+      margin-bottom: 1.5rem;
+    }
+    .ex-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      cursor: pointer;
+      transition: border-color .2s, background .2s, transform .15s;
+    }
+    .ex-card:hover { border-color: rgba(255,255,255,0.18); transform: translateY(-1px); }
+    .ex-card.selected {
+      border-color: var(--accent);
+      background: rgba(232,76,30,0.08);
+    }
+    .ex-name { font-size: 14px; font-weight: 600; color: var(--text); margin-bottom: 4px; }
+    .ex-reps { font-size: 11px; color: var(--muted); margin-bottom: 10px; }
+    .muscle-badges { display: flex; flex-wrap: wrap; gap: 4px; }
+    .badge {
+      font-size: 11px;
+      padding: 3px 9px;
+      border-radius: 20px;
+      font-weight: 500;
+    }
+    .badge.primary { background: var(--primary-badge); color: var(--primary-badge-text); }
+    .badge.secondary { background: var(--secondary-badge); color: var(--muted); border: 1px solid var(--border); }
+
+    /* DETAIL PANEL */
+    .detail-panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 1.75rem;
+      animation: slideIn .2s ease;
+    }
+    @keyframes slideIn { from { opacity:0; transform: translateY(6px); } to { opacity:1; transform:none; } }
+    .detail-ex-name {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 1.8rem;
+      letter-spacing: 1.5px;
+      color: var(--text);
+      margin-bottom: 4px;
+    }
+    .detail-meta { font-size: 12px; color: var(--muted); margin-bottom: 1.5rem; }
+    .detail-cols {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1.5rem;
+    }
+    @media (max-width: 600px) { .detail-cols { grid-template-columns: 1fr; } }
+    .section-label {
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 12px;
+    }
+    .muscle-bars { display: flex; flex-direction: column; gap: 8px; }
+    .muscle-row { display: flex; align-items: center; gap: 10px; }
+    .muscle-name { font-size: 13px; color: var(--text); min-width: 155px; }
+    .bar-bg {
+      flex: 1;
+      height: 5px;
+      background: rgba(255,255,255,0.08);
+      border-radius: 3px;
+      overflow: hidden;
+    }
+    .bar-fill {
+      height: 100%;
+      border-radius: 3px;
+      transition: width .5s cubic-bezier(.4,0,.2,1);
+    }
+    .bar-fill.high { background: var(--accent); }
+    .bar-fill.med { background: var(--accent2); }
+    .bar-fill.low { background: rgba(255,255,255,0.2); }
+    .tip-box {
+      margin-top: 1.25rem;
+      padding: 14px 16px;
+      background: rgba(245,166,35,0.08);
+      border-left: 3px solid var(--accent2);
+      border-radius: 0 8px 8px 0;
+      font-size: 13px;
+      color: #c8a970;
+      line-height: 1.7;
+    }
+
+    /* CARDIO SECTION */
+    .cardio-section {
+      margin-top: 2.5rem;
+    }
+    .cardio-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 10px;
+    }
+    .cardio-pill {
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 6px 14px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    /* HINT */
+    .hint {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 10px;
+      text-align: center;
+    }
+
+    /* FOOTER */
+    footer {
+      text-align: center;
+      padding: 2rem;
+      font-size: 12px;
+      color: var(--muted);
+      border-top: 1px solid var(--border);
+      margin-top: 3rem;
+    }
+    footer span { color: var(--accent); }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="header-inner">
+    <div class="logo-group">
+      <div class="logo-icon">FF</div>
+      <div>
+        <div class="logo-text">Fusion Fit</div>
+        <div class="logo-sub">fitness for life</div>
+      </div>
+    </div>
+    <div class="member-pill">Member: <strong>Yash Kannojia</strong> &nbsp;·&nbsp; Code: <strong>7104</strong></div>
+  </div>
+</header>
+
+<div class="stats-bar">
+  <div class="stat"><div class="stat-val">5</div><div class="stat-label">Training Days</div></div>
+  <div class="stat"><div class="stat-val">33</div><div class="stat-label">Exercises</div></div>
+  <div class="stat"><div class="stat-val">15×3</div><div class="stat-label">Reps / Sets</div></div>
+  <div class="stat"><div class="stat-val">6 MO</div><div class="stat-label">Membership</div></div>
+  <div class="stat"><div class="stat-val">172</div><div class="stat-label">Height (cm)</div></div>
+</div>
+
+<main>
+  <div class="day-tabs" id="tabs"></div>
+  <div class="day-header">
+    <div class="day-badge" id="dayBadge">DAY 1</div>
+    <div class="day-focus" id="dayFocus">CHEST + CORE</div>
+    <div class="day-count" id="dayCount"></div>
+  </div>
+  <div class="exercise-grid" id="exGrid"></div>
+  <div id="detailArea"></div>
+  <div class="cardio-section">
+    <div class="section-label">Cardio & Warm-up</div>
+    <div class="cardio-grid" id="cardioGrid"></div>
+  </div>
+  <p class="hint">Click any exercise card to see muscle activation breakdown</p>
+</main>
+
+<footer>
+  Built for <span>Yash Kannojia</span> · Fusion Fit Gym · Member #7104
+</footer>
+
+<script>
+const days = [
+  {
+    label:"Day 1", focus:"Chest + Core",
+    exercises:[
+      {name:"Decline DB Press",reps:"15×3",primary:["Lower chest (pec major)"],secondary:["Front deltoid","Triceps"]},
+      {name:"Flat DB Press",reps:"15×3",primary:["Mid chest (pec major)"],secondary:["Front deltoid","Triceps","Serratus anterior"]},
+      {name:"Cable (High to Low)",reps:"15×3",primary:["Lower-inner chest"],secondary:["Front deltoid","Biceps (stabiliser)"]},
+      {name:"Incline SM Press",reps:"15×3",primary:["Upper chest (clavicular head)"],secondary:["Front deltoid","Triceps"]},
+      {name:"Flat DB Fly",reps:"15×3",primary:["Mid chest (pec major)"],secondary:["Anterior deltoid","Biceps (stabiliser)"]},
+      {name:"Chest Press (M)",reps:"15×3",primary:["Mid chest (pec major)"],secondary:["Triceps","Front deltoid"]},
+      {name:"Push Ups (Weighted)",reps:"15×3",primary:["Chest (pec major)","Triceps"],secondary:["Front deltoid","Core","Serratus anterior"]},
+      {name:"Hanging Leg Raise",reps:"15×3",primary:["Lower abs (rectus abdominis)"],secondary:["Hip flexors","Obliques","Grip strength"]},
+    ],
+    tips:[
+      "Decline angle targets the lower pec shelf. Keep elbows slightly flared.",
+      "Classic chest builder. Press along the natural arc — don't fully lock out.",
+      "Downward arc maximises the pec stretch-to-squeeze. Great for inner definition.",
+      "Smith machine lets you safely overload the upper chest.",
+      "Think 'hugging a barrel'. No pressing — pure chest isolation.",
+      "Machine provides consistent resistance. Great as a burnout finisher.",
+      "Adding a plate increases overload — great for chest-to-tricep connection.",
+      "Avoid swinging. Curl hips at top to maximally engage lower abs.",
+    ],
+    cardio:["Shoulder rotation (warm-up)","Cardio 5 min","Hanging leg raise 15×3","Cardio 5 min (cool-down)"]
+  },
+  {
+    label:"Day 2", focus:"Back",
+    exercises:[
+      {name:"Hyper Extension",reps:"15×3",primary:["Erector spinae (lower back)"],secondary:["Glutes","Hamstrings"]},
+      {name:"Pull Ups",reps:"15×3",primary:["Latissimus dorsi"],secondary:["Biceps","Rear deltoid","Rhomboids","Core"]},
+      {name:"Incline DB Row",reps:"15×3",primary:["Rhomboids","Mid trapezius"],secondary:["Rear deltoid","Biceps","Lats"]},
+      {name:"Close Grip Lat Pulldown",reps:"15×3",primary:["Latissimus dorsi (lower lats)"],secondary:["Biceps","Teres major","Rear deltoid"]},
+      {name:"Straight Arm Pulldown",reps:"15×3",primary:["Latissimus dorsi"],secondary:["Teres major","Triceps long head","Serratus anterior"]},
+      {name:"Lat Pull Down (M)",reps:"15×3",primary:["Latissimus dorsi","Teres major"],secondary:["Biceps","Rear deltoid","Core"]},
+      {name:"DB Deadlift",reps:"15×3",primary:["Hamstrings","Glutes","Erector spinae"],secondary:["Traps","Forearms","Core"]},
+    ],
+    tips:[
+      "Don't hyperextend past neutral. Critical for protecting the lower back.",
+      "Full range — dead hang to chin above bar. Grip width changes lat targeting.",
+      "Chest on pad eliminates cheating. Focus on squeezing the shoulder blade.",
+      "Close grip hits the lower lats hard and adds back thickness.",
+      "Keeps biceps out of it — true lat isolation. Drive elbows toward hips.",
+      "Machine version for consistent resistance. Keep chest tall throughout.",
+      "Hinge at hips, not waist. Feel the hamstring stretch before returning.",
+    ],
+    cardio:["Shoulder rotation (warm-up)","Cardio 3 min","Side twists 15×3","Cardio 5 min (cool-down)"]
+  },
+  {
+    label:"Day 3", focus:"Arms",
+    exercises:[
+      {name:"Cable Curl",reps:"15×3",primary:["Biceps brachii"],secondary:["Brachialis","Brachioradialis"]},
+      {name:"Incline DB Curl",reps:"15×3",primary:["Biceps brachii (long head — peak)"],secondary:["Brachialis"]},
+      {name:"BB Curl",reps:"15×3",primary:["Biceps brachii"],secondary:["Brachialis","Brachioradialis","Forearm flexors"]},
+      {name:"Preacher DB Curl",reps:"15×3",primary:["Biceps brachii (short head)"],secondary:["Brachialis"]},
+      {name:"Overhead Extension (Cable)",reps:"15×3",primary:["Triceps (long head)"],secondary:["Posterior deltoid"]},
+      {name:"Push Down",reps:"15×3",primary:["Triceps (lateral head)"],secondary:["Medial head"]},
+      {name:"Lying Single DB Extension",reps:"15×3",primary:["Triceps (long head)"],secondary:["Medial head"]},
+      {name:"Reverse Push Down",reps:"15×3",primary:["Triceps (lateral + medial head)"],secondary:["Brachioradialis","Forearm extensors"]},
+      {name:"Hanging Leg Raise",reps:"15×3",primary:["Lower abs (rectus abdominis)"],secondary:["Hip flexors","Obliques"]},
+    ],
+    tips:[
+      "Cable keeps constant tension through full range — no dead zone at bottom.",
+      "Incline stretches the long head maximally, building the bicep peak.",
+      "King of bicep exercises. Keep upper arms fixed; don't swing.",
+      "Preacher pad removes cheating entirely. Trains the lower bicep bulk.",
+      "Overhead position maximal stretches the long head. Full stretch at top.",
+      "Elbows pinned to sides. Squeeze hard at bottom — most visible tricep part.",
+      "Skull crusher variation. Long head is the biggest third of the tricep.",
+      "Overhand grip hits the tricep from a different angle + forearm extensors.",
+      "Controlled reps only. Curl pelvis at top to engage lower abs.",
+    ],
+    cardio:["Shoulder + wrist rotation (warm-up)","Cardio 5 min","Cardio 2 min (cool-down)"]
+  },
+  {
+    label:"Day 4", focus:"Legs",
+    exercises:[
+      {name:"Hack Squat",reps:"15×3",primary:["Quadriceps (vastus lateralis, rectus femoris)"],secondary:["Glutes","Hamstrings"]},
+      {name:"SM Sumo Squat",reps:"15×3",primary:["Adductors (inner thigh)","Glutes"],secondary:["Quadriceps","Hamstrings"]},
+      {name:"Leg Extension",reps:"15×3",primary:["Quadriceps (all 4 heads)"],secondary:[]},
+      {name:"Leg Press (Top)",reps:"15×3",primary:["Quadriceps","Glutes"],secondary:["Hamstrings","Calves"]},
+      {name:"Walking Lunges",reps:"15×3",primary:["Quadriceps","Glutes"],secondary:["Hamstrings","Calves","Core balance"]},
+      {name:"Leg Curl (Close)",reps:"15×3",primary:["Hamstrings (biceps femoris)"],secondary:["Gastrocnemius"]},
+      {name:"Calf Raise",reps:"15×3",primary:["Gastrocnemius","Soleus"],secondary:["Tibialis anterior"]},
+    ],
+    tips:[
+      "Machine supports spine — fully focus on quads. Foot placement controls emphasis.",
+      "Wide stance shifts work to adductors and glutes. Knees track over toes.",
+      "Pure quad isolation. Squeeze at top, lower slowly.",
+      "High foot = more glutes. Low foot = more quads. Don't lock knees at top.",
+      "Great for fixing imbalances. Step long to shift more load to the glute.",
+      "Full range — let it stretch fully before curling.",
+      "Full range matters most. Hold at top and bottom. Slow beats heavy.",
+    ],
+    cardio:["Hip + shoulder rotation (warm-up)","Cardio 5 min","Side twists 15×3","Cardio 5 min (cool-down)"]
+  },
+  {
+    label:"Day 5", focus:"Shoulders",
+    exercises:[
+      {name:"Shrug",reps:"15×3",primary:["Upper trapezius"],secondary:["Levator scapulae"]},
+      {name:"Cable Lateral Raise",reps:"15×3",primary:["Lateral deltoid (side head)"],secondary:["Supraspinatus (rotator cuff)"]},
+      {name:"Standing BB Press",reps:"15×3",primary:["Anterior deltoid","Lateral deltoid"],secondary:["Triceps","Upper traps","Core"]},
+      {name:"Cable Front Raise",reps:"15×3",primary:["Anterior deltoid (front head)"],secondary:["Upper pectoralis","Lateral deltoid"]},
+      {name:"Upright Row",reps:"15×3",primary:["Lateral deltoid","Upper trapezius"],secondary:["Biceps","Anterior deltoid"]},
+      {name:"Rear Delt Fly",reps:"15×3",primary:["Posterior deltoid (rear head)"],secondary:["Rhomboids","Middle trapezius","Infraspinatus"]},
+    ],
+    tips:[
+      "Heavy weight, short range. Drive shoulders straight up — no rolling.",
+      "Cable keeps tension at bottom unlike dumbbells. Don't shrug — pure lateral.",
+      "Brace core hard — the standing press is a full-body compound movement.",
+      "Cable gives consistent tension. Slight elbow bend, no swinging.",
+      "Stop when elbows hit shoulder height — prevents impingement.",
+      "Most neglected shoulder muscle. Pinch shoulder blades at the top.",
+    ],
+    cardio:["Shoulder rotation (warm-up)","Cardio 5 min","Plank hold 1 min×3","Cardio 5 min (cool-down)"]
+  }
+];
+
+let activeDay = 0;
+let selectedEx = null;
+
+function getMusclePct(i, total) {
+  if (i === 0) return 90;
+  if (i === 1) return 88;
+  const levels = [55, 45, 35, 28];
+  return levels[i - 2] || 22;
+}
+
+function renderTabs() {
+  document.getElementById('tabs').innerHTML = days.map((d, i) =>
+    `<button class="tab ${i===activeDay?'active':''}" onclick="selectDay(${i})">${d.label}</button>`
+  ).join('');
+}
+
+function renderDay() {
+  const d = days[activeDay];
+  document.getElementById('dayBadge').textContent = d.label.toUpperCase();
+  document.getElementById('dayFocus').textContent = d.focus.toUpperCase();
+  document.getElementById('dayCount').textContent = d.exercises.length + ' exercises';
+  document.getElementById('exGrid').innerHTML = d.exercises.map((e, i) => `
+    <div class="ex-card ${selectedEx===i?'selected':''}" onclick="selectEx(${i})">
+      <div class="ex-name">${e.name}</div>
+      <div class="ex-reps">${e.reps}</div>
+      <div class="muscle-badges">
+        ${e.primary.map(m=>`<span class="badge primary">${m.split('(')[0].trim()}</span>`).join('')}
+        ${e.secondary.slice(0,2).map(m=>`<span class="badge secondary">${m}</span>`).join('')}
+      </div>
+    </div>
+  `).join('');
+  document.getElementById('cardioGrid').innerHTML = d.cardio.map(c =>
+    `<div class="cardio-pill">${c}</div>`
+  ).join('');
+  renderDetail();
+}
+
+function renderDetail() {
+  const area = document.getElementById('detailArea');
+  if (selectedEx === null) { area.innerHTML = ''; return; }
+  const d = days[activeDay];
+  const e = d.exercises[selectedEx];
+  const tip = d.tips[selectedEx] || '';
+  const allMuscles = [
+    ...e.primary.map((m, i) => ({name:m, level:'high', pct: i===0 ? 90 : 80})),
+    ...e.secondary.map((m, i) => ({name:m, level: m.includes('stabiliser')||m.includes('balance') ? 'low' : 'med', pct: m.includes('stabiliser')||m.includes('balance') ? 28 : 52}))
+  ];
+  area.innerHTML = `
+    <div class="detail-panel">
+      <div class="detail-ex-name">${e.name}</div>
+      <div class="detail-meta">${e.reps} &nbsp;·&nbsp; ${d.focus}</div>
+      <div class="detail-cols">
+        <div>
+          <div class="section-label">Muscle Activation</div>
+          <div class="muscle-bars">
+            ${allMuscles.map(m=>`
+              <div class="muscle-row">
+                <span class="muscle-name">${m.name}</span>
+                <div class="bar-bg"><div class="bar-fill ${m.level}" style="width:${m.pct}%"></div></div>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+        <div>
+          <div class="section-label">Coach's Tip</div>
+          <div class="tip-box">${tip}</div>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+function selectDay(i) {
+  activeDay = i; selectedEx = null;
+  renderTabs(); renderDay();
+}
+
+function selectEx(i) {
+  selectedEx = selectedEx === i ? null : i;
+  renderDay();
+}
+
+renderTabs();
+renderDay();
+</script>
+</body>
+</html>
